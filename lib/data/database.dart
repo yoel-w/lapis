@@ -1,0 +1,190 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../models/list_item.dart';
+import '../models/note.dart';
+
+part 'database.g.dart';
+
+extension NoteEntryMapping on NoteEntry {
+  Note toNote() => Note(
+        id: id,
+        typeId: typeId,
+        title: title,
+        preview: body,
+        searchText: '$title $body',
+        updatedAt: updatedAt,
+      );
+}
+
+extension ListEntryMapping on ListEntry {
+  Note toNote() {
+    final items = decodeListItems(itemsJson);
+    final checkedCount = items.where((item) => item.checked).length;
+    final preview =
+        items.isEmpty ? 'No items yet' : '$checkedCount/${items.length} checked';
+    final itemText = items.map((item) => item.text).join(' ');
+    return Note(
+      id: id,
+      typeId: 'lists',
+      title: title,
+      preview: preview,
+      searchText: '$title $itemText',
+      updatedAt: updatedAt,
+    );
+  }
+}
+
+extension NotebookEntryMapping on NotebookEntry {
+  Note toNote(List<NotebookPage> pages) {
+    final pageCount = pages.length;
+    final preview =
+        pageCount == 0 ? 'No pages yet' : '$pageCount page${pageCount == 1 ? '' : 's'}';
+    final pagesText = pages.map((page) => '${page.title} ${page.body}').join(' ');
+    return Note(
+      id: id,
+      typeId: 'notebook',
+      title: title,
+      preview: preview,
+      searchText: '$title $pagesText',
+      updatedAt: updatedAt,
+    );
+  }
+}
+
+class NoteEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get typeId => text().withDefault(const Constant('notes'))();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class ListEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get itemsJson => text().withDefault(const Constant('[]'))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class NotebookEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class NotebookPages extends Table {
+  TextColumn get id => text()();
+  TextColumn get notebookId => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [NoteEntries, ListEntries, NotebookEntries, NotebookPages])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  @visibleForTesting
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(listEntries);
+          }
+          if (from < 3) {
+            await m.createTable(notebookEntries);
+            await m.createTable(notebookPages);
+          }
+        },
+      );
+
+  Stream<List<NoteEntry>> watchAllNotes() {
+    return (select(noteEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<void> upsertNote(NoteEntriesCompanion note) {
+    return into(noteEntries).insertOnConflictUpdate(note);
+  }
+
+  Future<void> deleteNote(String id) {
+    return (delete(noteEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<ListEntry>> watchAllLists() {
+    return (select(listEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<void> upsertList(ListEntriesCompanion list) {
+    return into(listEntries).insertOnConflictUpdate(list);
+  }
+
+  Future<void> deleteList(String id) {
+    return (delete(listEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<NotebookEntry>> watchAllNotebooks() {
+    return (select(notebookEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Stream<List<NotebookPage>> watchAllNotebookPages() {
+    return (select(notebookPages)
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .watch();
+  }
+
+  Future<void> upsertNotebook(NotebookEntriesCompanion notebook) {
+    return into(notebookEntries).insertOnConflictUpdate(notebook);
+  }
+
+  Future<void> deleteNotebook(String id) async {
+    await (delete(notebookPages)..where((t) => t.notebookId.equals(id))).go();
+    await (delete(notebookEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<void> upsertPage(NotebookPagesCompanion page) {
+    return into(notebookPages).insertOnConflictUpdate(page);
+  }
+
+  Future<void> deletePage(String id) {
+    return (delete(notebookPages)..where((t) => t.id.equals(id))).go();
+  }
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dir.path, 'lapis.sqlite'));
+    return NativeDatabase.createInBackground(file);
+  });
+}

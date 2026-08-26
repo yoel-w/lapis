@@ -1,0 +1,169 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lapis/data/database.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+  });
+
+  tearDown(() => db.close());
+
+  test('upsertNote persists a note and watchAllNotes reflects it', () async {
+    final now = DateTime.now();
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(
+        id: 'n1',
+        typeId: const Value('notes'),
+        title: const Value('Test title'),
+        body: const Value('Test body'),
+        updatedAt: now,
+      ),
+    );
+
+    final notes = await db.watchAllNotes().first;
+    expect(notes, hasLength(1));
+    expect(notes.single.title, 'Test title');
+    expect(notes.single.body, 'Test body');
+  });
+
+  test('upsertNote with same id updates instead of duplicating', () async {
+    final now = DateTime.now();
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(
+        id: 'n1',
+        title: const Value('First'),
+        updatedAt: now,
+      ),
+    );
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(
+        id: 'n1',
+        title: const Value('Updated'),
+        updatedAt: now,
+      ),
+    );
+
+    final notes = await db.watchAllNotes().first;
+    expect(notes, hasLength(1));
+    expect(notes.single.title, 'Updated');
+  });
+
+  test('deleteNote removes it from watchAllNotes', () async {
+    final now = DateTime.now();
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(id: 'n1', updatedAt: now),
+    );
+    await db.deleteNote('n1');
+
+    final notes = await db.watchAllNotes().first;
+    expect(notes, isEmpty);
+  });
+
+  test('upsertList persists a list with its items JSON', () async {
+    final now = DateTime.now();
+    await db.upsertList(
+      ListEntriesCompanion.insert(
+        id: 'l1',
+        title: const Value('Groceries'),
+        itemsJson: const Value('[{"id":"i1","text":"Eggs","checked":false}]'),
+        updatedAt: now,
+      ),
+    );
+
+    final lists = await db.watchAllLists().first;
+    expect(lists, hasLength(1));
+    expect(lists.single.title, 'Groceries');
+    expect(lists.single.itemsJson, contains('Eggs'));
+  });
+
+  test('upsertList with same id updates instead of duplicating', () async {
+    final now = DateTime.now();
+    await db.upsertList(
+      ListEntriesCompanion.insert(id: 'l1', title: const Value('First'), updatedAt: now),
+    );
+    await db.upsertList(
+      ListEntriesCompanion.insert(id: 'l1', title: const Value('Updated'), updatedAt: now),
+    );
+
+    final lists = await db.watchAllLists().first;
+    expect(lists, hasLength(1));
+    expect(lists.single.title, 'Updated');
+  });
+
+  test('deleteList removes it from watchAllLists', () async {
+    final now = DateTime.now();
+    await db.upsertList(
+      ListEntriesCompanion.insert(id: 'l1', updatedAt: now),
+    );
+    await db.deleteList('l1');
+
+    final lists = await db.watchAllLists().first;
+    expect(lists, isEmpty);
+  });
+
+  test('upsertPage persists a page under its notebook', () async {
+    final now = DateTime.now();
+    await db.upsertNotebook(
+      NotebookEntriesCompanion.insert(id: 'nb1', title: const Value('Journal'), updatedAt: now),
+    );
+    await db.upsertPage(
+      NotebookPagesCompanion.insert(
+        id: 'p1',
+        notebookId: 'nb1',
+        title: const Value('Page one'),
+        body: const Value('First page body'),
+        position: const Value(0),
+        updatedAt: now,
+      ),
+    );
+
+    final pages = await db.watchAllNotebookPages().first;
+    expect(pages, hasLength(1));
+    expect(pages.single.notebookId, 'nb1');
+    expect(pages.single.title, 'Page one');
+  });
+
+  test('deleteNotebook cascades to delete its pages', () async {
+    final now = DateTime.now();
+    await db.upsertNotebook(
+      NotebookEntriesCompanion.insert(id: 'nb1', title: const Value('Journal'), updatedAt: now),
+    );
+    await db.upsertPage(
+      NotebookPagesCompanion.insert(id: 'p1', notebookId: 'nb1', position: const Value(0), updatedAt: now),
+    );
+    await db.upsertPage(
+      NotebookPagesCompanion.insert(id: 'p2', notebookId: 'nb1', position: const Value(1), updatedAt: now),
+    );
+
+    await db.deleteNotebook('nb1');
+
+    final notebooks = await db.watchAllNotebooks().first;
+    final pages = await db.watchAllNotebookPages().first;
+    expect(notebooks, isEmpty);
+    expect(pages, isEmpty);
+  });
+
+  test('deletePage removes only that page, leaving the notebook and other pages', () async {
+    final now = DateTime.now();
+    await db.upsertNotebook(
+      NotebookEntriesCompanion.insert(id: 'nb1', title: const Value('Journal'), updatedAt: now),
+    );
+    await db.upsertPage(
+      NotebookPagesCompanion.insert(id: 'p1', notebookId: 'nb1', position: const Value(0), updatedAt: now),
+    );
+    await db.upsertPage(
+      NotebookPagesCompanion.insert(id: 'p2', notebookId: 'nb1', position: const Value(1), updatedAt: now),
+    );
+
+    await db.deletePage('p1');
+
+    final notebooks = await db.watchAllNotebooks().first;
+    final pages = await db.watchAllNotebookPages().first;
+    expect(notebooks, hasLength(1));
+    expect(pages.map((p) => p.id), ['p2']);
+  });
+}
