@@ -1310,6 +1310,352 @@ class NotebookPagesCompanion extends UpdateCompanion<NotebookPage> {
   }
 }
 
+class $CodeEntriesTable extends CodeEntries
+    with TableInfo<$CodeEntriesTable, CodeEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CodeEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('plaintext'),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, language, body, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'code_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CodeEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CodeEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CodeEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CodeEntriesTable createAlias(String alias) {
+    return $CodeEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class CodeEntry extends DataClass implements Insertable<CodeEntry> {
+  final String id;
+  final String title;
+  final String language;
+  final String body;
+  final DateTime updatedAt;
+  const CodeEntry({
+    required this.id,
+    required this.title,
+    required this.language,
+    required this.body,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['language'] = Variable<String>(language);
+    map['body'] = Variable<String>(body);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CodeEntriesCompanion toCompanion(bool nullToAbsent) {
+    return CodeEntriesCompanion(
+      id: Value(id),
+      title: Value(title),
+      language: Value(language),
+      body: Value(body),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CodeEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CodeEntry(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      language: serializer.fromJson<String>(json['language']),
+      body: serializer.fromJson<String>(json['body']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'language': serializer.toJson<String>(language),
+      'body': serializer.toJson<String>(body),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CodeEntry copyWith({
+    String? id,
+    String? title,
+    String? language,
+    String? body,
+    DateTime? updatedAt,
+  }) => CodeEntry(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    language: language ?? this.language,
+    body: body ?? this.body,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CodeEntry copyWithCompanion(CodeEntriesCompanion data) {
+    return CodeEntry(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      language: data.language.present ? data.language.value : this.language,
+      body: data.body.present ? data.body.value : this.body,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CodeEntry(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('language: $language, ')
+          ..write('body: $body, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, language, body, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CodeEntry &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.language == this.language &&
+          other.body == this.body &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CodeEntriesCompanion extends UpdateCompanion<CodeEntry> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> language;
+  final Value<String> body;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const CodeEntriesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.language = const Value.absent(),
+    this.body = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CodeEntriesCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    this.language = const Value.absent(),
+    this.body = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAt = Value(updatedAt);
+  static Insertable<CodeEntry> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? language,
+    Expression<String>? body,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (language != null) 'language': language,
+      if (body != null) 'body': body,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CodeEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? language,
+    Value<String>? body,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CodeEntriesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      language: language ?? this.language,
+      body: body ?? this.body,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CodeEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('language: $language, ')
+          ..write('body: $body, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1319,6 +1665,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $NotebookPagesTable notebookPages = $NotebookPagesTable(this);
+  late final $CodeEntriesTable codeEntries = $CodeEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1328,6 +1675,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     listEntries,
     notebookEntries,
     notebookPages,
+    codeEntries,
   ];
 }
 
@@ -2091,6 +2439,203 @@ typedef $$NotebookPagesTableProcessedTableManager =
       NotebookPage,
       PrefetchHooks Function()
     >;
+typedef $$CodeEntriesTableCreateCompanionBuilder =
+    CodeEntriesCompanion Function({
+      required String id,
+      Value<String> title,
+      Value<String> language,
+      Value<String> body,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CodeEntriesTableUpdateCompanionBuilder =
+    CodeEntriesCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> language,
+      Value<String> body,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CodeEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CodeEntriesTable> {
+  $$CodeEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CodeEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CodeEntriesTable> {
+  $$CodeEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CodeEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CodeEntriesTable> {
+  $$CodeEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CodeEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CodeEntriesTable,
+          CodeEntry,
+          $$CodeEntriesTableFilterComposer,
+          $$CodeEntriesTableOrderingComposer,
+          $$CodeEntriesTableAnnotationComposer,
+          $$CodeEntriesTableCreateCompanionBuilder,
+          $$CodeEntriesTableUpdateCompanionBuilder,
+          (
+            CodeEntry,
+            BaseReferences<_$AppDatabase, $CodeEntriesTable, CodeEntry>,
+          ),
+          CodeEntry,
+          PrefetchHooks Function()
+        > {
+  $$CodeEntriesTableTableManager(_$AppDatabase db, $CodeEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CodeEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CodeEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CodeEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> language = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CodeEntriesCompanion(
+                id: id,
+                title: title,
+                language: language,
+                body: body,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> title = const Value.absent(),
+                Value<String> language = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CodeEntriesCompanion.insert(
+                id: id,
+                title: title,
+                language: language,
+                body: body,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CodeEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CodeEntriesTable,
+      CodeEntry,
+      $$CodeEntriesTableFilterComposer,
+      $$CodeEntriesTableOrderingComposer,
+      $$CodeEntriesTableAnnotationComposer,
+      $$CodeEntriesTableCreateCompanionBuilder,
+      $$CodeEntriesTableUpdateCompanionBuilder,
+      (CodeEntry, BaseReferences<_$AppDatabase, $CodeEntriesTable, CodeEntry>),
+      CodeEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2103,4 +2648,6 @@ class $AppDatabaseManager {
       $$NotebookEntriesTableTableManager(_db, _db.notebookEntries);
   $$NotebookPagesTableTableManager get notebookPages =>
       $$NotebookPagesTableTableManager(_db, _db.notebookPages);
+  $$CodeEntriesTableTableManager get codeEntries =>
+      $$CodeEntriesTableTableManager(_db, _db.codeEntries);
 }

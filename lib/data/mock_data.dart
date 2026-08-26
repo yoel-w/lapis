@@ -22,14 +22,6 @@ final mockNoteKinds = <NoteType>[
 
 final mockNotes = <Note>[
   Note(
-    id: '5',
-    typeId: 'code',
-    title: 'CRDT merge snippet',
-    preview: 'Hlc merge(Hlc a, Hlc b) { return a.compareTo(b) > 0 ? a : b; }',
-    searchText: 'CRDT merge snippet Hlc merge(Hlc a, Hlc b) { return a.compareTo(b) > 0 ? a : b; }',
-    updatedAt: DateTime.now().subtract(const Duration(days: 2)),
-  ),
-  Note(
     id: '7',
     typeId: 'sketch',
     title: 'Rail layout sketch',

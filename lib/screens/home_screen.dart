@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/database.dart';
 import '../data/mock_data.dart';
 import '../models/note.dart';
-import '../models/note_type.dart';
 import '../widgets/note_tile.dart';
 import '../widgets/type_rail.dart';
+import 'code_editor_screen.dart';
 import 'list_editor_screen.dart';
 import 'note_editor_screen.dart';
 import 'notebook_screen.dart';
@@ -13,6 +15,7 @@ import 'notebook_screen.dart';
 const _notesKindId = 'notes';
 const _listsKindId = 'lists';
 const _notebookKindId = 'notebook';
+const _codeKindId = 'code';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.database});
@@ -26,18 +29,37 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedTypeId = allNotesType.id;
   String _query = '';
-  late final Stream<List<NoteEntry>> _notesStream;
-  late final Stream<List<ListEntry>> _listsStream;
-  late final Stream<List<NotebookEntry>> _notebooksStream;
-  late final Stream<List<NotebookPage>> _notebookPagesStream;
+
+  List<NoteEntry> _notes = const [];
+  List<ListEntry> _lists = const [];
+  List<NotebookEntry> _notebooks = const [];
+  List<NotebookPage> _notebookPages = const [];
+  List<CodeEntry> _code = const [];
+
+  final List<StreamSubscription> _subscriptions = [];
 
   @override
   void initState() {
     super.initState();
-    _notesStream = widget.database.watchAllNotes();
-    _listsStream = widget.database.watchAllLists();
-    _notebooksStream = widget.database.watchAllNotebooks();
-    _notebookPagesStream = widget.database.watchAllNotebookPages();
+    _subscriptions.addAll([
+      widget.database.watchAllNotes().listen((v) => setState(() => _notes = v)),
+      widget.database.watchAllLists().listen((v) => setState(() => _lists = v)),
+      widget.database
+          .watchAllNotebooks()
+          .listen((v) => setState(() => _notebooks = v)),
+      widget.database
+          .watchAllNotebookPages()
+          .listen((v) => setState(() => _notebookPages = v)),
+      widget.database.watchAllCode().listen((v) => setState(() => _code = v)),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    super.dispose();
   }
 
   void _openSettings() {
@@ -87,6 +109,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openCodeEditor({CodeEntry? existing}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CodeEditorScreen(
+          database: widget.database,
+          existing: existing,
+        ),
+      ),
+    );
+  }
+
   void _createTapped() {
     if (_selectedTypeId == allNotesType.id || _selectedTypeId == _notesKindId) {
       _openNoteEditor();
@@ -100,31 +133,35 @@ class _HomeScreenState extends State<HomeScreen> {
       _openNotebook();
       return;
     }
+    if (_selectedTypeId == _codeKindId) {
+      _openCodeEditor();
+      return;
+    }
     final kind = mockNoteKinds.firstWhere((k) => k.id == _selectedTypeId);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('New ${kind.name} — coming soon')),
     );
   }
 
-  void _noteTapped(
-    Note note,
-    List<NoteEntry> realNotes,
-    List<ListEntry> realLists,
-    List<NotebookEntry> realNotebooks,
-  ) {
+  void _noteTapped(Note note) {
     if (note.typeId == _notesKindId) {
-      final entry = realNotes.firstWhere((e) => e.id == note.id);
+      final entry = _notes.firstWhere((e) => e.id == note.id);
       _openNoteEditor(existing: entry);
       return;
     }
     if (note.typeId == _listsKindId) {
-      final entry = realLists.firstWhere((e) => e.id == note.id);
+      final entry = _lists.firstWhere((e) => e.id == note.id);
       _openListEditor(existing: entry);
       return;
     }
     if (note.typeId == _notebookKindId) {
-      final entry = realNotebooks.firstWhere((e) => e.id == note.id);
+      final entry = _notebooks.firstWhere((e) => e.id == note.id);
       _openNotebook(existing: entry);
+      return;
+    }
+    if (note.typeId == _codeKindId) {
+      final entry = _code.firstWhere((e) => e.id == note.id);
+      _openCodeEditor(existing: entry);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -134,74 +171,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<NoteEntry>>(
-      stream: _notesStream,
-      builder: (context, noteSnapshot) {
-        final realNotes = noteSnapshot.data ?? const <NoteEntry>[];
-        return StreamBuilder<List<ListEntry>>(
-          stream: _listsStream,
-          builder: (context, listSnapshot) {
-            final realLists = listSnapshot.data ?? const <ListEntry>[];
-            return StreamBuilder<List<NotebookEntry>>(
-              stream: _notebooksStream,
-              builder: (context, notebookSnapshot) {
-                final realNotebooks =
-                    notebookSnapshot.data ?? const <NotebookEntry>[];
-                return StreamBuilder<List<NotebookPage>>(
-                  stream: _notebookPagesStream,
-                  builder: (context, pagesSnapshot) {
-                    final allPages =
-                        pagesSnapshot.data ?? const <NotebookPage>[];
-                    final allNotes = [
-                      ...mockNotes,
-                      ...realNotes.map((e) => e.toNote()),
-                      ...realLists.map((e) => e.toNote()),
-                      ...realNotebooks.map((e) => e.toNote(
-                            allPages
-                                .where((page) => page.notebookId == e.id)
-                                .toList(),
-                          )),
-                    ];
+    final allNotes = [
+      ...mockNotes,
+      ..._notes.map((e) => e.toNote()),
+      ..._lists.map((e) => e.toNote()),
+      ..._notebooks.map((e) => e.toNote(
+            _notebookPages.where((page) => page.notebookId == e.id).toList(),
+          )),
+      ..._code.map((e) => e.toNote()),
+    ];
 
-                    final notes = filterAndSortNotes(
-                      notes: allNotes,
-                      typeId: _selectedTypeId,
-                      allTypeId: allNotesType.id,
-                      query: _query,
-                    );
-
-                    final selectedType =
-                        [allNotesType, ...mockNoteKinds].firstWhere(
-                      (t) => t.id == _selectedTypeId,
-                      orElse: () => allNotesType,
-                    );
-
-                    return _buildScaffold(
-                      context: context,
-                      notes: notes,
-                      selectedType: selectedType,
-                      realNotes: realNotes,
-                      realLists: realLists,
-                      realNotebooks: realNotebooks,
-                    );
-                  },
-                );
-              },
-            );
-          },
-        );
-      },
+    final notes = filterAndSortNotes(
+      notes: allNotes,
+      typeId: _selectedTypeId,
+      allTypeId: allNotesType.id,
+      query: _query,
     );
-  }
 
-  Widget _buildScaffold({
-    required BuildContext context,
-    required List<Note> notes,
-    required NoteType selectedType,
-    required List<NoteEntry> realNotes,
-    required List<ListEntry> realLists,
-    required List<NotebookEntry> realNotebooks,
-  }) {
+    final selectedType = [allNotesType, ...mockNoteKinds].firstWhere(
+      (t) => t.id == _selectedTypeId,
+      orElse: () => allNotesType,
+    );
+
     return Scaffold(
       body: Row(
         children: [
@@ -249,12 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemCount: notes.length,
                             itemBuilder: (context, index) => NoteTile(
                               note: notes[index],
-                              onTap: () => _noteTapped(
-                                notes[index],
-                                realNotes,
-                                realLists,
-                                realNotebooks,
-                              ),
+                              onTap: () => _noteTapped(notes[index]),
                             ),
                           ),
                   ),

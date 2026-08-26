@@ -166,4 +166,47 @@ void main() {
     expect(notebooks, hasLength(1));
     expect(pages.map((p) => p.id), ['p2']);
   });
+
+  test('upsertCode persists a code entry with its language', () async {
+    final now = DateTime.now();
+    await db.upsertCode(
+      CodeEntriesCompanion.insert(
+        id: 'c1',
+        title: const Value('Merge helper'),
+        language: const Value('dart'),
+        body: const Value('int merge() => 1;'),
+        updatedAt: now,
+      ),
+    );
+
+    final code = await db.watchAllCode().first;
+    expect(code, hasLength(1));
+    expect(code.single.title, 'Merge helper');
+    expect(code.single.language, 'dart');
+  });
+
+  test('upsertCode with same id updates instead of duplicating', () async {
+    final now = DateTime.now();
+    await db.upsertCode(
+      CodeEntriesCompanion.insert(id: 'c1', title: const Value('First'), updatedAt: now),
+    );
+    await db.upsertCode(
+      CodeEntriesCompanion.insert(id: 'c1', title: const Value('Updated'), updatedAt: now),
+    );
+
+    final code = await db.watchAllCode().first;
+    expect(code, hasLength(1));
+    expect(code.single.title, 'Updated');
+  });
+
+  test('deleteCode removes it from watchAllCode', () async {
+    final now = DateTime.now();
+    await db.upsertCode(
+      CodeEntriesCompanion.insert(id: 'c1', updatedAt: now),
+    );
+    await db.deleteCode('c1');
+
+    final code = await db.watchAllCode().first;
+    expect(code, isEmpty);
+  });
 }

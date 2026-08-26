@@ -57,6 +57,17 @@ extension NotebookEntryMapping on NotebookEntry {
   }
 }
 
+extension CodeEntryMapping on CodeEntry {
+  Note toNote() => Note(
+        id: id,
+        typeId: 'code',
+        title: title,
+        preview: body,
+        searchText: '$title $language $body',
+        updatedAt: updatedAt,
+      );
+}
+
 class NoteEntries extends Table {
   TextColumn get id => text()();
   TextColumn get typeId => text().withDefault(const Constant('notes'))();
@@ -99,7 +110,24 @@ class NotebookPages extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [NoteEntries, ListEntries, NotebookEntries, NotebookPages])
+class CodeEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get language => text().withDefault(const Constant('plaintext'))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [
+  NoteEntries,
+  ListEntries,
+  NotebookEntries,
+  NotebookPages,
+  CodeEntries,
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -107,7 +135,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,6 +147,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(notebookEntries);
             await m.createTable(notebookPages);
+          }
+          if (from < 4) {
+            await m.createTable(codeEntries);
           }
         },
       );
@@ -178,6 +209,20 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deletePage(String id) {
     return (delete(notebookPages)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<CodeEntry>> watchAllCode() {
+    return (select(codeEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<void> upsertCode(CodeEntriesCompanion code) {
+    return into(codeEntries).insertOnConflictUpdate(code);
+  }
+
+  Future<void> deleteCode(String id) {
+    return (delete(codeEntries)..where((t) => t.id.equals(id))).go();
   }
 }
 

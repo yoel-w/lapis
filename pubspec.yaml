@@ -7,9 +7,12 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
+  code_text_field: ^1.1.0
   drift: ^2.34.3
   flutter:
     sdk: flutter
+  flutter_highlight: ^0.7.0
+  highlight: ^0.7.0
   path: ^1.9.1
   path_provider: ^2.1.6
   uuid: ^4.6.0
