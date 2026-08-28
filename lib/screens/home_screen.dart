@@ -11,11 +11,13 @@ import 'code_editor_screen.dart';
 import 'list_editor_screen.dart';
 import 'note_editor_screen.dart';
 import 'notebook_screen.dart';
+import 'sketch_editor_screen.dart';
 
 const _notesKindId = 'notes';
 const _listsKindId = 'lists';
 const _notebookKindId = 'notebook';
 const _codeKindId = 'code';
+const _sketchKindId = 'sketch';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.database});
@@ -35,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<NotebookEntry> _notebooks = const [];
   List<NotebookPage> _notebookPages = const [];
   List<CodeEntry> _code = const [];
+  List<SketchEntry> _sketches = const [];
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -51,6 +54,9 @@ class _HomeScreenState extends State<HomeScreen> {
           .watchAllNotebookPages()
           .listen((v) => setState(() => _notebookPages = v)),
       widget.database.watchAllCode().listen((v) => setState(() => _code = v)),
+      widget.database
+          .watchAllSketches()
+          .listen((v) => setState(() => _sketches = v)),
     ]);
   }
 
@@ -120,6 +126,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openSketchEditor({SketchEntry? existing}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SketchEditorScreen(
+          database: widget.database,
+          existing: existing,
+        ),
+      ),
+    );
+  }
+
   void _createTapped() {
     if (_selectedTypeId == allNotesType.id || _selectedTypeId == _notesKindId) {
       _openNoteEditor();
@@ -135,6 +152,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_selectedTypeId == _codeKindId) {
       _openCodeEditor();
+      return;
+    }
+    if (_selectedTypeId == _sketchKindId) {
+      _openSketchEditor();
       return;
     }
     final kind = mockNoteKinds.firstWhere((k) => k.id == _selectedTypeId);
@@ -164,6 +185,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _openCodeEditor(existing: entry);
       return;
     }
+    if (note.typeId == _sketchKindId) {
+      final entry = _sketches.firstWhere((e) => e.id == note.id);
+      _openSketchEditor(existing: entry);
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Editing ${note.title} — coming soon')),
     );
@@ -179,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _notebookPages.where((page) => page.notebookId == e.id).toList(),
           )),
       ..._code.map((e) => e.toNote()),
+      ..._sketches.map((e) => e.toNote()),
     ];
 
     final notes = filterAndSortNotes(

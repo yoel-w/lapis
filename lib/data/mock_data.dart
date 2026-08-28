@@ -22,14 +22,6 @@ final mockNoteKinds = <NoteType>[
 
 final mockNotes = <Note>[
   Note(
-    id: '7',
-    typeId: 'sketch',
-    title: 'Rail layout sketch',
-    preview: 'Quick doodle of the settings + type rail spacing...',
-    searchText: 'Rail layout sketch Quick doodle of the settings + type rail spacing...',
-    updatedAt: DateTime.now().subtract(const Duration(days: 5)),
-  ),
-  Note(
     id: '8',
     typeId: 'voice',
     title: 'Idea while walking',

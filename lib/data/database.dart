@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -68,6 +69,22 @@ extension CodeEntryMapping on CodeEntry {
       );
 }
 
+extension SketchEntryMapping on SketchEntry {
+  Note toNote() {
+    final lineCount = (jsonDecode(sketchJson)['lines'] as List).length;
+    final preview =
+        lineCount == 0 ? 'Empty sketch' : '$lineCount stroke${lineCount == 1 ? '' : 's'}';
+    return Note(
+      id: id,
+      typeId: 'sketch',
+      title: title,
+      preview: preview,
+      searchText: title,
+      updatedAt: updatedAt,
+    );
+  }
+}
+
 class NoteEntries extends Table {
   TextColumn get id => text()();
   TextColumn get typeId => text().withDefault(const Constant('notes'))();
@@ -121,12 +138,24 @@ class CodeEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class SketchEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get sketchJson =>
+      text().withDefault(const Constant('{"lines":[]}'))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   NoteEntries,
   ListEntries,
   NotebookEntries,
   NotebookPages,
   CodeEntries,
+  SketchEntries,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -135,7 +164,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -150,6 +179,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 4) {
             await m.createTable(codeEntries);
+          }
+          if (from < 5) {
+            await m.createTable(sketchEntries);
           }
         },
       );
@@ -223,6 +255,20 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteCode(String id) {
     return (delete(codeEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<SketchEntry>> watchAllSketches() {
+    return (select(sketchEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<void> upsertSketch(SketchEntriesCompanion sketch) {
+    return into(sketchEntries).insertOnConflictUpdate(sketch);
+  }
+
+  Future<void> deleteSketch(String id) {
+    return (delete(sketchEntries)..where((t) => t.id.equals(id))).go();
   }
 }
 

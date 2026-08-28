@@ -209,4 +209,46 @@ void main() {
     final code = await db.watchAllCode().first;
     expect(code, isEmpty);
   });
+
+  test('upsertSketch persists a sketch with its lines JSON', () async {
+    final now = DateTime.now();
+    await db.upsertSketch(
+      SketchEntriesCompanion.insert(
+        id: 's1',
+        title: const Value('Doodle'),
+        sketchJson: const Value('{"lines":[{"points":[],"color":4278190080,"width":5.0}]}'),
+        updatedAt: now,
+      ),
+    );
+
+    final sketches = await db.watchAllSketches().first;
+    expect(sketches, hasLength(1));
+    expect(sketches.single.title, 'Doodle');
+    expect(sketches.single.sketchJson, contains('lines'));
+  });
+
+  test('upsertSketch with same id updates instead of duplicating', () async {
+    final now = DateTime.now();
+    await db.upsertSketch(
+      SketchEntriesCompanion.insert(id: 's1', title: const Value('First'), updatedAt: now),
+    );
+    await db.upsertSketch(
+      SketchEntriesCompanion.insert(id: 's1', title: const Value('Updated'), updatedAt: now),
+    );
+
+    final sketches = await db.watchAllSketches().first;
+    expect(sketches, hasLength(1));
+    expect(sketches.single.title, 'Updated');
+  });
+
+  test('deleteSketch removes it from watchAllSketches', () async {
+    final now = DateTime.now();
+    await db.upsertSketch(
+      SketchEntriesCompanion.insert(id: 's1', updatedAt: now),
+    );
+    await db.deleteSketch('s1');
+
+    final sketches = await db.watchAllSketches().first;
+    expect(sketches, isEmpty);
+  });
 }

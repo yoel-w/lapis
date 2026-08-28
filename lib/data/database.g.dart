@@ -1656,6 +1656,312 @@ class CodeEntriesCompanion extends UpdateCompanion<CodeEntry> {
   }
 }
 
+class $SketchEntriesTable extends SketchEntries
+    with TableInfo<$SketchEntriesTable, SketchEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SketchEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sketchJsonMeta = const VerificationMeta(
+    'sketchJson',
+  );
+  @override
+  late final GeneratedColumn<String> sketchJson = GeneratedColumn<String>(
+    'sketch_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{"lines":[]}'),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, sketchJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sketch_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SketchEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('sketch_json')) {
+      context.handle(
+        _sketchJsonMeta,
+        sketchJson.isAcceptableOrUnknown(data['sketch_json']!, _sketchJsonMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SketchEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SketchEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      sketchJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sketch_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SketchEntriesTable createAlias(String alias) {
+    return $SketchEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class SketchEntry extends DataClass implements Insertable<SketchEntry> {
+  final String id;
+  final String title;
+  final String sketchJson;
+  final DateTime updatedAt;
+  const SketchEntry({
+    required this.id,
+    required this.title,
+    required this.sketchJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['sketch_json'] = Variable<String>(sketchJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SketchEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SketchEntriesCompanion(
+      id: Value(id),
+      title: Value(title),
+      sketchJson: Value(sketchJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SketchEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SketchEntry(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      sketchJson: serializer.fromJson<String>(json['sketchJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'sketchJson': serializer.toJson<String>(sketchJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SketchEntry copyWith({
+    String? id,
+    String? title,
+    String? sketchJson,
+    DateTime? updatedAt,
+  }) => SketchEntry(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    sketchJson: sketchJson ?? this.sketchJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SketchEntry copyWithCompanion(SketchEntriesCompanion data) {
+    return SketchEntry(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      sketchJson: data.sketchJson.present
+          ? data.sketchJson.value
+          : this.sketchJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchEntry(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('sketchJson: $sketchJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, sketchJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SketchEntry &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.sketchJson == this.sketchJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SketchEntriesCompanion extends UpdateCompanion<SketchEntry> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> sketchJson;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SketchEntriesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.sketchJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SketchEntriesCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    this.sketchJson = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAt = Value(updatedAt);
+  static Insertable<SketchEntry> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? sketchJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (sketchJson != null) 'sketch_json': sketchJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SketchEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? sketchJson,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SketchEntriesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      sketchJson: sketchJson ?? this.sketchJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (sketchJson.present) {
+      map['sketch_json'] = Variable<String>(sketchJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SketchEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('sketchJson: $sketchJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1666,6 +1972,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $NotebookPagesTable notebookPages = $NotebookPagesTable(this);
   late final $CodeEntriesTable codeEntries = $CodeEntriesTable(this);
+  late final $SketchEntriesTable sketchEntries = $SketchEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1676,6 +1983,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notebookEntries,
     notebookPages,
     codeEntries,
+    sketchEntries,
   ];
 }
 
@@ -2636,6 +2944,189 @@ typedef $$CodeEntriesTableProcessedTableManager =
       CodeEntry,
       PrefetchHooks Function()
     >;
+typedef $$SketchEntriesTableCreateCompanionBuilder =
+    SketchEntriesCompanion Function({
+      required String id,
+      Value<String> title,
+      Value<String> sketchJson,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SketchEntriesTableUpdateCompanionBuilder =
+    SketchEntriesCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> sketchJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SketchEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $SketchEntriesTable> {
+  $$SketchEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sketchJson => $composableBuilder(
+    column: $table.sketchJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SketchEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SketchEntriesTable> {
+  $$SketchEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sketchJson => $composableBuilder(
+    column: $table.sketchJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SketchEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SketchEntriesTable> {
+  $$SketchEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get sketchJson => $composableBuilder(
+    column: $table.sketchJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SketchEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SketchEntriesTable,
+          SketchEntry,
+          $$SketchEntriesTableFilterComposer,
+          $$SketchEntriesTableOrderingComposer,
+          $$SketchEntriesTableAnnotationComposer,
+          $$SketchEntriesTableCreateCompanionBuilder,
+          $$SketchEntriesTableUpdateCompanionBuilder,
+          (
+            SketchEntry,
+            BaseReferences<_$AppDatabase, $SketchEntriesTable, SketchEntry>,
+          ),
+          SketchEntry,
+          PrefetchHooks Function()
+        > {
+  $$SketchEntriesTableTableManager(_$AppDatabase db, $SketchEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SketchEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SketchEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SketchEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> sketchJson = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SketchEntriesCompanion(
+                id: id,
+                title: title,
+                sketchJson: sketchJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> title = const Value.absent(),
+                Value<String> sketchJson = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SketchEntriesCompanion.insert(
+                id: id,
+                title: title,
+                sketchJson: sketchJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SketchEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SketchEntriesTable,
+      SketchEntry,
+      $$SketchEntriesTableFilterComposer,
+      $$SketchEntriesTableOrderingComposer,
+      $$SketchEntriesTableAnnotationComposer,
+      $$SketchEntriesTableCreateCompanionBuilder,
+      $$SketchEntriesTableUpdateCompanionBuilder,
+      (
+        SketchEntry,
+        BaseReferences<_$AppDatabase, $SketchEntriesTable, SketchEntry>,
+      ),
+      SketchEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2650,4 +3141,6 @@ class $AppDatabaseManager {
       $$NotebookPagesTableTableManager(_db, _db.notebookPages);
   $$CodeEntriesTableTableManager get codeEntries =>
       $$CodeEntriesTableTableManager(_db, _db.codeEntries);
+  $$SketchEntriesTableTableManager get sketchEntries =>
+      $$SketchEntriesTableTableManager(_db, _db.sketchEntries);
 }
