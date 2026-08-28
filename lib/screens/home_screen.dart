@@ -12,6 +12,7 @@ import 'list_editor_screen.dart';
 import 'note_editor_screen.dart';
 import 'notebook_screen.dart';
 import 'sketch_editor_screen.dart';
+import 'voice_editor_screen.dart';
 
 const _notesKindId = 'notes';
 const _listsKindId = 'lists';
@@ -38,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<NotebookPage> _notebookPages = const [];
   List<CodeEntry> _code = const [];
   List<SketchEntry> _sketches = const [];
+  List<VoiceEntry> _voiceNotes = const [];
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -57,6 +59,9 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.database
           .watchAllSketches()
           .listen((v) => setState(() => _sketches = v)),
+      widget.database
+          .watchAllVoice()
+          .listen((v) => setState(() => _voiceNotes = v)),
     ]);
   }
 
@@ -137,6 +142,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openVoiceEditor({VoiceEntry? existing}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => VoiceEditorScreen(
+          database: widget.database,
+          existing: existing,
+        ),
+      ),
+    );
+  }
+
   void _createTapped() {
     if (_selectedTypeId == allNotesType.id || _selectedTypeId == _notesKindId) {
       _openNoteEditor();
@@ -158,10 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _openSketchEditor();
       return;
     }
-    final kind = mockNoteKinds.firstWhere((k) => k.id == _selectedTypeId);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('New ${kind.name} — coming soon')),
-    );
+    _openVoiceEditor();
   }
 
   void _noteTapped(Note note) {
@@ -190,15 +203,13 @@ class _HomeScreenState extends State<HomeScreen> {
       _openSketchEditor(existing: entry);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Editing ${note.title} — coming soon')),
-    );
+    final entry = _voiceNotes.firstWhere((e) => e.id == note.id);
+    _openVoiceEditor(existing: entry);
   }
 
   @override
   Widget build(BuildContext context) {
     final allNotes = [
-      ...mockNotes,
       ..._notes.map((e) => e.toNote()),
       ..._lists.map((e) => e.toNote()),
       ..._notebooks.map((e) => e.toNote(
@@ -206,6 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
           )),
       ..._code.map((e) => e.toNote()),
       ..._sketches.map((e) => e.toNote()),
+      ..._voiceNotes.map((e) => e.toNote()),
     ];
 
     final notes = filterAndSortNotes(

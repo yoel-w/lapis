@@ -1962,6 +1962,312 @@ class SketchEntriesCompanion extends UpdateCompanion<SketchEntry> {
   }
 }
 
+class $VoiceEntriesTable extends VoiceEntries
+    with TableInfo<$VoiceEntriesTable, VoiceEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VoiceEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, durationMs, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'voice_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VoiceEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VoiceEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VoiceEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VoiceEntriesTable createAlias(String alias) {
+    return $VoiceEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class VoiceEntry extends DataClass implements Insertable<VoiceEntry> {
+  final String id;
+  final String title;
+  final int durationMs;
+  final DateTime updatedAt;
+  const VoiceEntry({
+    required this.id,
+    required this.title,
+    required this.durationMs,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['duration_ms'] = Variable<int>(durationMs);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  VoiceEntriesCompanion toCompanion(bool nullToAbsent) {
+    return VoiceEntriesCompanion(
+      id: Value(id),
+      title: Value(title),
+      durationMs: Value(durationMs),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory VoiceEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VoiceEntry(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      durationMs: serializer.fromJson<int>(json['durationMs']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'durationMs': serializer.toJson<int>(durationMs),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  VoiceEntry copyWith({
+    String? id,
+    String? title,
+    int? durationMs,
+    DateTime? updatedAt,
+  }) => VoiceEntry(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    durationMs: durationMs ?? this.durationMs,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  VoiceEntry copyWithCompanion(VoiceEntriesCompanion data) {
+    return VoiceEntry(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceEntry(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, durationMs, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VoiceEntry &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.durationMs == this.durationMs &&
+          other.updatedAt == this.updatedAt);
+}
+
+class VoiceEntriesCompanion extends UpdateCompanion<VoiceEntry> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<int> durationMs;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const VoiceEntriesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VoiceEntriesCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAt = Value(updatedAt);
+  static Insertable<VoiceEntry> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<int>? durationMs,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VoiceEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<int>? durationMs,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return VoiceEntriesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      durationMs: durationMs ?? this.durationMs,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1973,6 +2279,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotebookPagesTable notebookPages = $NotebookPagesTable(this);
   late final $CodeEntriesTable codeEntries = $CodeEntriesTable(this);
   late final $SketchEntriesTable sketchEntries = $SketchEntriesTable(this);
+  late final $VoiceEntriesTable voiceEntries = $VoiceEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1984,6 +2291,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notebookPages,
     codeEntries,
     sketchEntries,
+    voiceEntries,
   ];
 }
 
@@ -3127,6 +3435,189 @@ typedef $$SketchEntriesTableProcessedTableManager =
       SketchEntry,
       PrefetchHooks Function()
     >;
+typedef $$VoiceEntriesTableCreateCompanionBuilder =
+    VoiceEntriesCompanion Function({
+      required String id,
+      Value<String> title,
+      Value<int> durationMs,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$VoiceEntriesTableUpdateCompanionBuilder =
+    VoiceEntriesCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<int> durationMs,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$VoiceEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $VoiceEntriesTable> {
+  $$VoiceEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VoiceEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VoiceEntriesTable> {
+  $$VoiceEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VoiceEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VoiceEntriesTable> {
+  $$VoiceEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$VoiceEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VoiceEntriesTable,
+          VoiceEntry,
+          $$VoiceEntriesTableFilterComposer,
+          $$VoiceEntriesTableOrderingComposer,
+          $$VoiceEntriesTableAnnotationComposer,
+          $$VoiceEntriesTableCreateCompanionBuilder,
+          $$VoiceEntriesTableUpdateCompanionBuilder,
+          (
+            VoiceEntry,
+            BaseReferences<_$AppDatabase, $VoiceEntriesTable, VoiceEntry>,
+          ),
+          VoiceEntry,
+          PrefetchHooks Function()
+        > {
+  $$VoiceEntriesTableTableManager(_$AppDatabase db, $VoiceEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VoiceEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VoiceEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VoiceEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceEntriesCompanion(
+                id: id,
+                title: title,
+                durationMs: durationMs,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> title = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceEntriesCompanion.insert(
+                id: id,
+                title: title,
+                durationMs: durationMs,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VoiceEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VoiceEntriesTable,
+      VoiceEntry,
+      $$VoiceEntriesTableFilterComposer,
+      $$VoiceEntriesTableOrderingComposer,
+      $$VoiceEntriesTableAnnotationComposer,
+      $$VoiceEntriesTableCreateCompanionBuilder,
+      $$VoiceEntriesTableUpdateCompanionBuilder,
+      (
+        VoiceEntry,
+        BaseReferences<_$AppDatabase, $VoiceEntriesTable, VoiceEntry>,
+      ),
+      VoiceEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3143,4 +3634,6 @@ class $AppDatabaseManager {
       $$CodeEntriesTableTableManager(_db, _db.codeEntries);
   $$SketchEntriesTableTableManager get sketchEntries =>
       $$SketchEntriesTableTableManager(_db, _db.sketchEntries);
+  $$VoiceEntriesTableTableManager get voiceEntries =>
+      $$VoiceEntriesTableTableManager(_db, _db.voiceEntries);
 }

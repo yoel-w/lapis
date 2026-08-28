@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/list_item.dart';
 import '../models/note.dart';
+import 'voice_storage.dart';
 
 part 'database.g.dart';
 
@@ -85,6 +86,21 @@ extension SketchEntryMapping on SketchEntry {
   }
 }
 
+extension VoiceEntryMapping on VoiceEntry {
+  Note toNote() {
+    final seconds = (durationMs / 1000).round();
+    final preview = durationMs == 0 ? 'Not recorded' : '${seconds}s recording';
+    return Note(
+      id: id,
+      typeId: 'voice',
+      title: title,
+      preview: preview,
+      searchText: title,
+      updatedAt: updatedAt,
+    );
+  }
+}
+
 class NoteEntries extends Table {
   TextColumn get id => text()();
   TextColumn get typeId => text().withDefault(const Constant('notes'))();
@@ -149,6 +165,16 @@ class SketchEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class VoiceEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  IntColumn get durationMs => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   NoteEntries,
   ListEntries,
@@ -156,6 +182,7 @@ class SketchEntries extends Table {
   NotebookPages,
   CodeEntries,
   SketchEntries,
+  VoiceEntries,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -164,7 +191,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -182,6 +209,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) {
             await m.createTable(sketchEntries);
+          }
+          if (from < 6) {
+            await m.createTable(voiceEntries);
           }
         },
       );
@@ -269,6 +299,21 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteSketch(String id) {
     return (delete(sketchEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<VoiceEntry>> watchAllVoice() {
+    return (select(voiceEntries)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<void> upsertVoice(VoiceEntriesCompanion voice) {
+    return into(voiceEntries).insertOnConflictUpdate(voice);
+  }
+
+  Future<void> deleteVoice(String id) async {
+    await (delete(voiceEntries)..where((t) => t.id.equals(id))).go();
+    await deleteVoiceFile(id);
   }
 }
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../models/note.dart';
 import '../models/note_type.dart';
 
 /// Pseudo-type shown above the divider: aggregates every kind below it.
@@ -18,15 +17,4 @@ final mockNoteKinds = <NoteType>[
   const NoteType(id: 'code', name: 'Code', icon: Icons.code_rounded),
   const NoteType(id: 'sketch', name: 'Sketch', icon: Icons.brush_rounded),
   const NoteType(id: 'voice', name: 'Voice', icon: Icons.mic_rounded),
-];
-
-final mockNotes = <Note>[
-  Note(
-    id: '8',
-    typeId: 'voice',
-    title: 'Idea while walking',
-    preview: '0:42 voice memo',
-    searchText: 'Idea while walking',
-    updatedAt: DateTime.now().subtract(const Duration(days: 6)),
-  ),
 ];

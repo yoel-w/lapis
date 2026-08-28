@@ -1,16 +1,26 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapis/data/database.dart';
+import 'package:lapis/data/voice_storage.dart';
+
+import 'test_helpers/fake_path_provider.dart';
 
 void main() {
   late AppDatabase db;
+  late Directory tempDir;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
+    tempDir = setUpFakePathProvider();
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await db.close();
+    await tempDir.delete(recursive: true);
+  });
 
   test('upsertNote persists a note and watchAllNotes reflects it', () async {
     final now = DateTime.now();
@@ -250,5 +260,52 @@ void main() {
 
     final sketches = await db.watchAllSketches().first;
     expect(sketches, isEmpty);
+  });
+
+  test('upsertVoice persists a voice entry with its duration', () async {
+    final now = DateTime.now();
+    await db.upsertVoice(
+      VoiceEntriesCompanion.insert(
+        id: 'v1',
+        title: const Value('Idea while walking'),
+        durationMs: const Value(4200),
+        updatedAt: now,
+      ),
+    );
+
+    final voice = await db.watchAllVoice().first;
+    expect(voice, hasLength(1));
+    expect(voice.single.title, 'Idea while walking');
+    expect(voice.single.durationMs, 4200);
+  });
+
+  test('upsertVoice with same id updates instead of duplicating', () async {
+    final now = DateTime.now();
+    await db.upsertVoice(
+      VoiceEntriesCompanion.insert(id: 'v1', title: const Value('First'), updatedAt: now),
+    );
+    await db.upsertVoice(
+      VoiceEntriesCompanion.insert(id: 'v1', title: const Value('Updated'), updatedAt: now),
+    );
+
+    final voice = await db.watchAllVoice().first;
+    expect(voice, hasLength(1));
+    expect(voice.single.title, 'Updated');
+  });
+
+  test('deleteVoice removes the row and its audio file', () async {
+    final now = DateTime.now();
+    await db.upsertVoice(
+      VoiceEntriesCompanion.insert(id: 'v1', updatedAt: now),
+    );
+    final audioFile = File(await voiceFilePath('v1'));
+    await audioFile.create(recursive: true);
+    expect(await audioFile.exists(), isTrue);
+
+    await db.deleteVoice('v1');
+
+    final voice = await db.watchAllVoice().first;
+    expect(voice, isEmpty);
+    expect(await audioFile.exists(), isFalse);
   });
 }
