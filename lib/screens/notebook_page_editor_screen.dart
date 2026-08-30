@@ -118,7 +118,7 @@ class _NotebookPageEditorScreenState extends State<NotebookPageEditorScreen> {
           ],
         ),
         body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -133,9 +133,10 @@ class _NotebookPageEditorScreenState extends State<NotebookPageEditorScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Page title',
                   border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Expanded(
                 child: TextField(
                   key: const Key('page-body-field'),
@@ -144,10 +145,11 @@ class _NotebookPageEditorScreenState extends State<NotebookPageEditorScreen> {
                   maxLines: null,
                   expands: true,
                   textAlignVertical: TextAlignVertical.top,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.4),
                   decoration: const InputDecoration(
                     hintText: 'Start writing...',
                     border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
                   ),
                 ),
               ),

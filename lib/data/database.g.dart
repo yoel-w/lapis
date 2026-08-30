@@ -48,6 +48,18 @@ class $NoteEntriesTable extends NoteEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _bodyDeltaMeta = const VerificationMeta(
+    'bodyDelta',
+  );
+  @override
+  late final GeneratedColumn<String> bodyDelta = GeneratedColumn<String>(
+    'body_delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(emptyQuillDeltaJson),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -60,7 +72,14 @@ class $NoteEntriesTable extends NoteEntries
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, typeId, title, body, updatedAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    typeId,
+    title,
+    body,
+    bodyDelta,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -96,6 +115,12 @@ class $NoteEntriesTable extends NoteEntries
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
       );
     }
+    if (data.containsKey('body_delta')) {
+      context.handle(
+        _bodyDeltaMeta,
+        bodyDelta.isAcceptableOrUnknown(data['body_delta']!, _bodyDeltaMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -129,6 +154,10 @@ class $NoteEntriesTable extends NoteEntries
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      bodyDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_delta'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -146,13 +175,21 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
   final String id;
   final String typeId;
   final String title;
+
+  /// Plain-text mirror of [bodyDelta], kept in sync on every save. Used for
+  /// tile previews and search — nothing reads formatting from this.
   final String body;
+
+  /// The note body as a Quill Delta (JSON-encoded), preserving per-range
+  /// formatting such as font size.
+  final String bodyDelta;
   final DateTime updatedAt;
   const NoteEntry({
     required this.id,
     required this.typeId,
     required this.title,
     required this.body,
+    required this.bodyDelta,
     required this.updatedAt,
   });
   @override
@@ -162,6 +199,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     map['type_id'] = Variable<String>(typeId);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
+    map['body_delta'] = Variable<String>(bodyDelta);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -172,6 +210,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       typeId: Value(typeId),
       title: Value(title),
       body: Value(body),
+      bodyDelta: Value(bodyDelta),
       updatedAt: Value(updatedAt),
     );
   }
@@ -186,6 +225,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       typeId: serializer.fromJson<String>(json['typeId']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
+      bodyDelta: serializer.fromJson<String>(json['bodyDelta']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -197,6 +237,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       'typeId': serializer.toJson<String>(typeId),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
+      'bodyDelta': serializer.toJson<String>(bodyDelta),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -206,12 +247,14 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     String? typeId,
     String? title,
     String? body,
+    String? bodyDelta,
     DateTime? updatedAt,
   }) => NoteEntry(
     id: id ?? this.id,
     typeId: typeId ?? this.typeId,
     title: title ?? this.title,
     body: body ?? this.body,
+    bodyDelta: bodyDelta ?? this.bodyDelta,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   NoteEntry copyWithCompanion(NoteEntriesCompanion data) {
@@ -220,6 +263,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       typeId: data.typeId.present ? data.typeId.value : this.typeId,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
+      bodyDelta: data.bodyDelta.present ? data.bodyDelta.value : this.bodyDelta,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -231,13 +275,15 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
           ..write('typeId: $typeId, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('bodyDelta: $bodyDelta, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, typeId, title, body, updatedAt);
+  int get hashCode =>
+      Object.hash(id, typeId, title, body, bodyDelta, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -246,6 +292,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
           other.typeId == this.typeId &&
           other.title == this.title &&
           other.body == this.body &&
+          other.bodyDelta == this.bodyDelta &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -254,6 +301,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
   final Value<String> typeId;
   final Value<String> title;
   final Value<String> body;
+  final Value<String> bodyDelta;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const NoteEntriesCompanion({
@@ -261,6 +309,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     this.typeId = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDelta = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -269,6 +318,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     this.typeId = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDelta = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -278,6 +328,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     Expression<String>? typeId,
     Expression<String>? title,
     Expression<String>? body,
+    Expression<String>? bodyDelta,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -286,6 +337,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
       if (typeId != null) 'type_id': typeId,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
+      if (bodyDelta != null) 'body_delta': bodyDelta,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -296,6 +348,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     Value<String>? typeId,
     Value<String>? title,
     Value<String>? body,
+    Value<String>? bodyDelta,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -304,6 +357,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
       typeId: typeId ?? this.typeId,
       title: title ?? this.title,
       body: body ?? this.body,
+      bodyDelta: bodyDelta ?? this.bodyDelta,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -324,6 +378,9 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     if (body.present) {
       map['body'] = Variable<String>(body.value);
     }
+    if (bodyDelta.present) {
+      map['body_delta'] = Variable<String>(bodyDelta.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -340,6 +397,7 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
           ..write('typeId: $typeId, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('bodyDelta: $bodyDelta, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2301,6 +2359,7 @@ typedef $$NoteEntriesTableCreateCompanionBuilder =
       Value<String> typeId,
       Value<String> title,
       Value<String> body,
+      Value<String> bodyDelta,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -2310,6 +2369,7 @@ typedef $$NoteEntriesTableUpdateCompanionBuilder =
       Value<String> typeId,
       Value<String> title,
       Value<String> body,
+      Value<String> bodyDelta,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -2340,6 +2400,11 @@ class $$NoteEntriesTableFilterComposer
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyDelta => $composableBuilder(
+    column: $table.bodyDelta,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2378,6 +2443,11 @@ class $$NoteEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bodyDelta => $composableBuilder(
+    column: $table.bodyDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2404,6 +2474,9 @@ class $$NoteEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyDelta =>
+      $composableBuilder(column: $table.bodyDelta, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -2444,6 +2517,7 @@ class $$NoteEntriesTableTableManager
                 Value<String> typeId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String> bodyDelta = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NoteEntriesCompanion(
@@ -2451,6 +2525,7 @@ class $$NoteEntriesTableTableManager
                 typeId: typeId,
                 title: title,
                 body: body,
+                bodyDelta: bodyDelta,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -2460,6 +2535,7 @@ class $$NoteEntriesTableTableManager
                 Value<String> typeId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String> bodyDelta = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => NoteEntriesCompanion.insert(
@@ -2467,6 +2543,7 @@ class $$NoteEntriesTableTableManager
                 typeId: typeId,
                 title: title,
                 body: body,
+                bodyDelta: bodyDelta,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

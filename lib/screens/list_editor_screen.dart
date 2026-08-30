@@ -161,7 +161,7 @@ class _ListEditorScreenState extends State<ListEditorScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
               child: TextField(
                 key: const Key('list-title-field'),
                 controller: _titleController,
@@ -173,13 +173,14 @@ class _ListEditorScreenState extends State<ListEditorScreen> {
                 decoration: const InputDecoration(
                   hintText: 'List title',
                   border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
             ),
             const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 80),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
                 itemCount: _items.length,
                 itemBuilder: (context, index) {
                   final item = _items[index];
@@ -197,10 +198,10 @@ class _ListEditorScreenState extends State<ListEditorScreen> {
             SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                 child: Row(
                   children: [
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Icon(Icons.add, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 8),
                     Expanded(

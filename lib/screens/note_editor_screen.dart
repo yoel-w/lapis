@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:flutter_quill/quill_delta.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/database.dart';
+import '../utils/quill_defaults.dart';
+import '../widgets/font_size_control.dart';
 
 class NoteEditorScreen extends StatefulWidget {
   const NoteEditorScreen({
@@ -23,7 +28,9 @@ class NoteEditorScreen extends StatefulWidget {
 class _NoteEditorScreenState extends State<NoteEditorScreen> {
   late final String _id;
   late final TextEditingController _titleController;
-  late final TextEditingController _bodyController;
+  late final QuillController _bodyController;
+  late final FocusNode _bodyFocusNode;
+  late final ScrollController _bodyScrollController;
   Timer? _debounce;
   bool _hasContent = false;
   bool _persisted = false;
@@ -33,16 +40,36 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     super.initState();
     _id = widget.existing?.id ?? const Uuid().v4();
     _titleController = TextEditingController(text: widget.existing?.title ?? '');
-    _bodyController = TextEditingController(text: widget.existing?.body ?? '');
-    _hasContent = _titleController.text.isNotEmpty || _bodyController.text.isNotEmpty;
+    _bodyController = QuillController(
+      document: _initialDocument(widget.existing),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+    _bodyFocusNode = FocusNode();
+    _bodyScrollController = ScrollController();
+    _bodyController.addListener(_scheduleSave);
+    _hasContent = _titleController.text.isNotEmpty ||
+        _bodyController.document.toPlainText().trim().isNotEmpty;
     _persisted = widget.existing != null;
+  }
+
+  static Document _initialDocument(NoteEntry? existing) {
+    if (existing == null) return Document();
+    // A note saved before rich text existed has the placeholder empty
+    // delta but real plain-text content: build its document from that.
+    if (existing.bodyDelta == emptyQuillDeltaJson && existing.body.isNotEmpty) {
+      return Document.fromDelta(Delta()..insert('${existing.body}\n'));
+    }
+    return Document.fromJson(jsonDecode(existing.bodyDelta) as List);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _titleController.dispose();
+    _bodyController.removeListener(_scheduleSave);
     _bodyController.dispose();
+    _bodyFocusNode.dispose();
+    _bodyScrollController.dispose();
     super.dispose();
   }
 
@@ -53,8 +80,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   Future<void> _save() async {
     final title = _titleController.text;
-    final body = _bodyController.text;
-    final hasContent = title.isNotEmpty || body.isNotEmpty;
+    final plainBody = _bodyController.document.toPlainText().trimRight();
+    final hasContent = title.isNotEmpty || plainBody.isNotEmpty;
     setState(() => _hasContent = hasContent);
 
     if (!hasContent) {
@@ -70,11 +97,26 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         id: _id,
         typeId: const Value('notes'),
         title: Value(title),
-        body: Value(body),
+        body: Value(plainBody),
+        bodyDelta: Value(jsonEncode(_bodyController.document.toDelta().toJson())),
         updatedAt: DateTime.now(),
       ),
     );
     _persisted = true;
+  }
+
+  double _currentSelectionFontSize() {
+    final raw = _bodyController.getSelectionStyle().attributes[Attribute.size.key]?.value;
+    if (raw is num) return raw.toDouble();
+    if (raw is String) return double.tryParse(raw) ?? 16.0;
+    return 16.0;
+  }
+
+  void _onFontSizeChanged(double newSize) {
+    final attribute = Attribute.fromKeyValue('size', newSize.round().toString());
+    if (attribute != null) {
+      _bodyController.formatSelection(attribute);
+    }
   }
 
   Future<bool> _handlePop() async {
@@ -110,7 +152,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
           ],
         ),
         body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -124,24 +166,46 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Title',
                   border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Expanded(
-                child: TextField(
+                child: QuillEditor.basic(
                   controller: _bodyController,
-                  onChanged: (_) => _scheduleSave(),
-                  maxLines: null,
-                  expands: true,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  decoration: const InputDecoration(
-                    hintText: 'Start writing...',
-                    border: InputBorder.none,
+                  focusNode: _bodyFocusNode,
+                  scrollController: _bodyScrollController,
+                  config: const QuillEditorConfig(
+                    expands: true,
+                    scrollable: true,
+                    padding: EdgeInsets.zero,
+                    placeholder: 'Start writing...',
                   ),
                 ),
               ),
             ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+            ),
+            child: AnimatedBuilder(
+              animation: _bodyController,
+              builder: (context, _) => Row(
+                children: [
+                  FontSizeControl(
+                    value: _currentSelectionFontSize(),
+                    onChanged: _onFontSizeChanged,
+                  ),
+                  // More tool icons go here.
+                ],
+              ),
+            ),
           ),
         ),
       ),

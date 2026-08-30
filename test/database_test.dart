@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapis/data/database.dart';
 import 'package:lapis/data/voice_storage.dart';
+import 'package:lapis/utils/quill_defaults.dart';
 
 import 'test_helpers/fake_path_provider.dart';
 
@@ -307,5 +308,33 @@ void main() {
     final voice = await db.watchAllVoice().first;
     expect(voice, isEmpty);
     expect(await audioFile.exists(), isFalse);
+  });
+
+  test('upsertNote persists a rich-text bodyDelta alongside the plain body', () async {
+    final now = DateTime.now();
+    const delta = '[{"insert":"Hello "},{"insert":"world","attributes":{"size":"28"}},{"insert":"\\n"}]';
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(
+        id: 'n1',
+        title: const Value('Big text'),
+        body: const Value('Hello world'),
+        bodyDelta: const Value(delta),
+        updatedAt: now,
+      ),
+    );
+
+    final notes = await db.watchAllNotes().first;
+    expect(notes.single.body, 'Hello world');
+    expect(notes.single.bodyDelta, delta);
+  });
+
+  test('upsertNote defaults to an empty bodyDelta when not specified', () async {
+    final now = DateTime.now();
+    await db.upsertNote(
+      NoteEntriesCompanion.insert(id: 'n1', updatedAt: now),
+    );
+
+    final notes = await db.watchAllNotes().first;
+    expect(notes.single.bodyDelta, emptyQuillDeltaJson);
   });
 }

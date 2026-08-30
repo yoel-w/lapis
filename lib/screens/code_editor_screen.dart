@@ -147,7 +147,7 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
               child: TextField(
                 key: const Key('code-title-field'),
                 controller: _titleController,
@@ -159,10 +159,11 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Title',
                   border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Expanded(
               child: CodeTheme(
                 data: CodeThemeData(styles: githubTheme),
@@ -170,6 +171,7 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
                   key: const Key('code-body-field'),
                   controller: _codeController,
                   expands: true,
+                  padding: const EdgeInsets.only(right: 16, bottom: 16),
                   textStyle: const TextStyle(fontFamily: 'monospace', fontSize: 14),
                 ),
               ),

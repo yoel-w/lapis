@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/list_item.dart';
 import '../models/note.dart';
+import '../utils/quill_defaults.dart';
 import 'voice_storage.dart';
 
 part 'database.g.dart';
@@ -105,7 +106,16 @@ class NoteEntries extends Table {
   TextColumn get id => text()();
   TextColumn get typeId => text().withDefault(const Constant('notes'))();
   TextColumn get title => text().withDefault(const Constant(''))();
+
+  /// Plain-text mirror of [bodyDelta], kept in sync on every save. Used for
+  /// tile previews and search — nothing reads formatting from this.
   TextColumn get body => text().withDefault(const Constant(''))();
+
+  /// The note body as a Quill Delta (JSON-encoded), preserving per-range
+  /// formatting such as font size.
+  TextColumn get bodyDelta =>
+      text().withDefault(const Constant(emptyQuillDeltaJson))();
+
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
@@ -191,7 +201,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -212,6 +222,11 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await m.createTable(voiceEntries);
+          }
+          // (schema 7 added a per-note fontSize column that was replaced by
+          // per-range formatting in bodyDelta before shipping; nothing to do.)
+          if (from < 8) {
+            await m.addColumn(noteEntries, noteEntries.bodyDelta);
           }
         },
       );
