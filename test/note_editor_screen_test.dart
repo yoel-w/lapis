@@ -139,4 +139,35 @@ void main() {
     final helloOp = ops.firstWhere((op) => (op['insert'] as String).contains('Hello'));
     expect(helloOp['attributes']?['size'], isNull);
   });
+
+  testWidgets('changing font color with a selection colors only that range',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(home: NoteEditorScreen(database: db)));
+    final controller = controllerOf(tester);
+
+    controller.replaceText(0, 0, 'Hello world', const TextSelection.collapsed(offset: 11));
+    await tester.pump();
+
+    // Select just "Hello".
+    controller.updateSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+      ChangeSource.local,
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('font-color-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('font-color-swatch-#3e63dd')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final ops = controller.document.toDelta().toJson();
+    final helloOp = ops.firstWhere((op) => op['insert'] == 'Hello');
+    expect(helloOp['attributes']?['color'], '#3e63dd');
+    final restOp = ops.firstWhere((op) => (op['insert'] as String).contains('world'));
+    expect(restOp['attributes']?['color'], isNull);
+
+    final notes = await db.select(db.noteEntries).get();
+    expect(jsonDecode(notes.single.bodyDelta), ops);
+  });
 }

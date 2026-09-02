@@ -12,6 +12,7 @@ dependencies:
   drift: ^2.34.3
   flutter:
     sdk: flutter
+  flutter_colorpicker: ^1.1.0
   flutter_highlight: ^0.7.0
   flutter_quill: ^11.5.0
   highlight: ^0.7.0

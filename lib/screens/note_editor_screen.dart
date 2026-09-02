@@ -8,7 +8,9 @@ import 'package:flutter_quill/quill_delta.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/database.dart';
+import '../utils/color_hex.dart';
 import '../utils/quill_defaults.dart';
+import '../widgets/font_color_control.dart';
 import '../widgets/font_size_control.dart';
 
 class NoteEditorScreen extends StatefulWidget {
@@ -119,6 +121,21 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     }
   }
 
+  Color? _currentSelectionColor() {
+    final raw = _bodyController.getSelectionStyle().attributes[Attribute.color.key]?.value;
+    return colorFromHex(raw as String?);
+  }
+
+  void _onFontColorChanged(Color? newColor) {
+    final attribute = Attribute.fromKeyValue(
+      'color',
+      newColor == null ? null : colorToHex(newColor),
+    );
+    if (attribute != null) {
+      _bodyController.formatSelection(attribute);
+    }
+  }
+
   Future<bool> _handlePop() async {
     _debounce?.cancel();
     await _save();
@@ -201,6 +218,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                   FontSizeControl(
                     value: _currentSelectionFontSize(),
                     onChanged: _onFontSizeChanged,
+                  ),
+                  const SizedBox(width: 10),
+                  FontColorControl(
+                    database: widget.database,
+                    value: _currentSelectionColor(),
+                    onChanged: _onFontColorChanged,
                   ),
                   // More tool icons go here.
                 ],

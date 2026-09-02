@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/list_item.dart';
 import '../models/note.dart';
+import '../utils/color_hex.dart';
 import '../utils/quill_defaults.dart';
 import 'voice_storage.dart';
 
@@ -185,6 +186,17 @@ class VoiceEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A user-customizable palette of quick-access colors shown in the font
+/// color tool. Fixed-size (one row per [slot]) rather than a single JSON
+/// blob so a single swatch can be replaced without touching the rest.
+class QuickFontColors extends Table {
+  IntColumn get slot => integer()();
+  TextColumn get colorHex => text()();
+
+  @override
+  Set<Column> get primaryKey => {slot};
+}
+
 @DriftDatabase(tables: [
   NoteEntries,
   ListEntries,
@@ -193,6 +205,7 @@ class VoiceEntries extends Table {
   CodeEntries,
   SketchEntries,
   VoiceEntries,
+  QuickFontColors,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -201,11 +214,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await _seedDefaultQuickFontColors();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(listEntries);
@@ -228,8 +244,20 @@ class AppDatabase extends _$AppDatabase {
           if (from < 8) {
             await m.addColumn(noteEntries, noteEntries.bodyDelta);
           }
+          if (from < 9) {
+            await m.createTable(quickFontColors);
+            await _seedDefaultQuickFontColors();
+          }
         },
       );
+
+  Future<void> _seedDefaultQuickFontColors() async {
+    for (var i = 0; i < defaultQuickFontColorHexes.length; i++) {
+      await into(quickFontColors).insertOnConflictUpdate(
+        QuickFontColorsCompanion.insert(slot: Value(i), colorHex: defaultQuickFontColorHexes[i]),
+      );
+    }
+  }
 
   Stream<List<NoteEntry>> watchAllNotes() {
     return (select(noteEntries)
@@ -329,6 +357,20 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteVoice(String id) async {
     await (delete(voiceEntries)..where((t) => t.id.equals(id))).go();
     await deleteVoiceFile(id);
+  }
+
+  // One-shot rather than watched: the palette only needs to be current
+  // when the picker opens, and a plain Future avoids ever holding a live
+  // stream subscription open on a widget that gets torn down.
+  Future<List<QuickFontColor>> getQuickFontColors() {
+    return (select(quickFontColors)..orderBy([(t) => OrderingTerm.asc(t.slot)]))
+        .get();
+  }
+
+  Future<void> setQuickFontColor(int slot, String colorHex) {
+    return into(quickFontColors).insertOnConflictUpdate(
+      QuickFontColorsCompanion.insert(slot: Value(slot), colorHex: colorHex),
+    );
   }
 }
 

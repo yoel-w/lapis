@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapis/data/database.dart';
 import 'package:lapis/data/voice_storage.dart';
+import 'package:lapis/utils/color_hex.dart';
 import 'package:lapis/utils/quill_defaults.dart';
 
 import 'test_helpers/fake_path_provider.dart';
@@ -336,5 +337,23 @@ void main() {
 
     final notes = await db.watchAllNotes().first;
     expect(notes.single.bodyDelta, emptyQuillDeltaJson);
+  });
+
+  test('a freshly created database is seeded with the default quick font colors',
+      () async {
+    final colors = await db.getQuickFontColors();
+    expect(colors.map((c) => c.slot), [0, 1, 2, 3, 4]);
+    expect(colors.map((c) => c.colorHex).toList(), defaultQuickFontColorHexes);
+  });
+
+  test('setQuickFontColor replaces only the targeted slot', () async {
+    await db.setQuickFontColor(2, '#ff00ff');
+
+    final colors = await db.getQuickFontColors();
+    expect(colors[2].colorHex, '#ff00ff');
+    expect(colors[0].colorHex, defaultQuickFontColorHexes[0]);
+    expect(colors[1].colorHex, defaultQuickFontColorHexes[1]);
+    expect(colors[3].colorHex, defaultQuickFontColorHexes[3]);
+    expect(colors[4].colorHex, defaultQuickFontColorHexes[4]);
   });
 }

@@ -2326,6 +2326,207 @@ class VoiceEntriesCompanion extends UpdateCompanion<VoiceEntry> {
   }
 }
 
+class $QuickFontColorsTable extends QuickFontColors
+    with TableInfo<$QuickFontColorsTable, QuickFontColor> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuickFontColorsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slotMeta = const VerificationMeta('slot');
+  @override
+  late final GeneratedColumn<int> slot = GeneratedColumn<int>(
+    'slot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorHexMeta = const VerificationMeta(
+    'colorHex',
+  );
+  @override
+  late final GeneratedColumn<String> colorHex = GeneratedColumn<String>(
+    'color_hex',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [slot, colorHex];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quick_font_colors';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuickFontColor> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slot')) {
+      context.handle(
+        _slotMeta,
+        slot.isAcceptableOrUnknown(data['slot']!, _slotMeta),
+      );
+    }
+    if (data.containsKey('color_hex')) {
+      context.handle(
+        _colorHexMeta,
+        colorHex.isAcceptableOrUnknown(data['color_hex']!, _colorHexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorHexMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slot};
+  @override
+  QuickFontColor map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuickFontColor(
+      slot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slot'],
+      )!,
+      colorHex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_hex'],
+      )!,
+    );
+  }
+
+  @override
+  $QuickFontColorsTable createAlias(String alias) {
+    return $QuickFontColorsTable(attachedDatabase, alias);
+  }
+}
+
+class QuickFontColor extends DataClass implements Insertable<QuickFontColor> {
+  final int slot;
+  final String colorHex;
+  const QuickFontColor({required this.slot, required this.colorHex});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slot'] = Variable<int>(slot);
+    map['color_hex'] = Variable<String>(colorHex);
+    return map;
+  }
+
+  QuickFontColorsCompanion toCompanion(bool nullToAbsent) {
+    return QuickFontColorsCompanion(
+      slot: Value(slot),
+      colorHex: Value(colorHex),
+    );
+  }
+
+  factory QuickFontColor.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuickFontColor(
+      slot: serializer.fromJson<int>(json['slot']),
+      colorHex: serializer.fromJson<String>(json['colorHex']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slot': serializer.toJson<int>(slot),
+      'colorHex': serializer.toJson<String>(colorHex),
+    };
+  }
+
+  QuickFontColor copyWith({int? slot, String? colorHex}) => QuickFontColor(
+    slot: slot ?? this.slot,
+    colorHex: colorHex ?? this.colorHex,
+  );
+  QuickFontColor copyWithCompanion(QuickFontColorsCompanion data) {
+    return QuickFontColor(
+      slot: data.slot.present ? data.slot.value : this.slot,
+      colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickFontColor(')
+          ..write('slot: $slot, ')
+          ..write('colorHex: $colorHex')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(slot, colorHex);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuickFontColor &&
+          other.slot == this.slot &&
+          other.colorHex == this.colorHex);
+}
+
+class QuickFontColorsCompanion extends UpdateCompanion<QuickFontColor> {
+  final Value<int> slot;
+  final Value<String> colorHex;
+  const QuickFontColorsCompanion({
+    this.slot = const Value.absent(),
+    this.colorHex = const Value.absent(),
+  });
+  QuickFontColorsCompanion.insert({
+    this.slot = const Value.absent(),
+    required String colorHex,
+  }) : colorHex = Value(colorHex);
+  static Insertable<QuickFontColor> custom({
+    Expression<int>? slot,
+    Expression<String>? colorHex,
+  }) {
+    return RawValuesInsertable({
+      if (slot != null) 'slot': slot,
+      if (colorHex != null) 'color_hex': colorHex,
+    });
+  }
+
+  QuickFontColorsCompanion copyWith({
+    Value<int>? slot,
+    Value<String>? colorHex,
+  }) {
+    return QuickFontColorsCompanion(
+      slot: slot ?? this.slot,
+      colorHex: colorHex ?? this.colorHex,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slot.present) {
+      map['slot'] = Variable<int>(slot.value);
+    }
+    if (colorHex.present) {
+      map['color_hex'] = Variable<String>(colorHex.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickFontColorsCompanion(')
+          ..write('slot: $slot, ')
+          ..write('colorHex: $colorHex')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2338,6 +2539,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CodeEntriesTable codeEntries = $CodeEntriesTable(this);
   late final $SketchEntriesTable sketchEntries = $SketchEntriesTable(this);
   late final $VoiceEntriesTable voiceEntries = $VoiceEntriesTable(this);
+  late final $QuickFontColorsTable quickFontColors = $QuickFontColorsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2350,6 +2554,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     codeEntries,
     sketchEntries,
     voiceEntries,
+    quickFontColors,
   ];
 }
 
@@ -3695,6 +3900,146 @@ typedef $$VoiceEntriesTableProcessedTableManager =
       VoiceEntry,
       PrefetchHooks Function()
     >;
+typedef $$QuickFontColorsTableCreateCompanionBuilder =
+    QuickFontColorsCompanion Function({
+      Value<int> slot,
+      required String colorHex,
+    });
+typedef $$QuickFontColorsTableUpdateCompanionBuilder =
+    QuickFontColorsCompanion Function({
+      Value<int> slot,
+      Value<String> colorHex,
+    });
+
+class $$QuickFontColorsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuickFontColorsTable> {
+  $$QuickFontColorsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorHex => $composableBuilder(
+    column: $table.colorHex,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuickFontColorsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuickFontColorsTable> {
+  $$QuickFontColorsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorHex => $composableBuilder(
+    column: $table.colorHex,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuickFontColorsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuickFontColorsTable> {
+  $$QuickFontColorsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get slot =>
+      $composableBuilder(column: $table.slot, builder: (column) => column);
+
+  GeneratedColumn<String> get colorHex =>
+      $composableBuilder(column: $table.colorHex, builder: (column) => column);
+}
+
+class $$QuickFontColorsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuickFontColorsTable,
+          QuickFontColor,
+          $$QuickFontColorsTableFilterComposer,
+          $$QuickFontColorsTableOrderingComposer,
+          $$QuickFontColorsTableAnnotationComposer,
+          $$QuickFontColorsTableCreateCompanionBuilder,
+          $$QuickFontColorsTableUpdateCompanionBuilder,
+          (
+            QuickFontColor,
+            BaseReferences<
+              _$AppDatabase,
+              $QuickFontColorsTable,
+              QuickFontColor
+            >,
+          ),
+          QuickFontColor,
+          PrefetchHooks Function()
+        > {
+  $$QuickFontColorsTableTableManager(
+    _$AppDatabase db,
+    $QuickFontColorsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuickFontColorsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuickFontColorsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuickFontColorsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> slot = const Value.absent(),
+                Value<String> colorHex = const Value.absent(),
+              }) => QuickFontColorsCompanion(slot: slot, colorHex: colorHex),
+          createCompanionCallback:
+              ({
+                Value<int> slot = const Value.absent(),
+                required String colorHex,
+              }) => QuickFontColorsCompanion.insert(
+                slot: slot,
+                colorHex: colorHex,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuickFontColorsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuickFontColorsTable,
+      QuickFontColor,
+      $$QuickFontColorsTableFilterComposer,
+      $$QuickFontColorsTableOrderingComposer,
+      $$QuickFontColorsTableAnnotationComposer,
+      $$QuickFontColorsTableCreateCompanionBuilder,
+      $$QuickFontColorsTableUpdateCompanionBuilder,
+      (
+        QuickFontColor,
+        BaseReferences<_$AppDatabase, $QuickFontColorsTable, QuickFontColor>,
+      ),
+      QuickFontColor,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3713,4 +4058,6 @@ class $AppDatabaseManager {
       $$SketchEntriesTableTableManager(_db, _db.sketchEntries);
   $$VoiceEntriesTableTableManager get voiceEntries =>
       $$VoiceEntriesTableTableManager(_db, _db.voiceEntries);
+  $$QuickFontColorsTableTableManager get quickFontColors =>
+      $$QuickFontColorsTableTableManager(_db, _db.quickFontColors);
 }
